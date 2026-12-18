@@ -116,8 +116,8 @@
     <div class="number-box" id="display">---</div>
     <div class="status-msg" id="statusMsg">Tekan START untuk mulai</div>
 
-    <button id="startBtn" onclick="mulaiAcak()">START</button>
-    <button id="resetBtn" onclick="resetNomor()">Reset Semua Nomor</button>
+    <button id="startBtn" type="button">START</button>
+    <button id="resetBtn" type="button">Reset Semua Nomor</button>
 
     <div class="info">
       Sisa nomor: <span id="sisa">200</span><br>
@@ -127,13 +127,23 @@
 
   <script>
     const MAX = 200;
-    const LUCKY_NUMBERS = [18, 12, 26]; // Nomor keberuntungan tanggal Natal 18-12-26
+    const LUCKY_NUMBERS = [18, 12, 26];
 
-    let daftarNomor = Array.from({ length: MAX }, (_, i) => i + 1);
+    let daftarNomor = [];
+    for (let i = 1; i <= MAX; i++) {
+      daftarNomor.push(i);
+    }
     let sudahKeluar = [];
     let sedangAcak = false;
 
-    function mulaiAcak() {
+    const btnStart = document.getElementById("startBtn");
+    const btnReset = document.getElementById("resetBtn");
+    const display = document.getElementById("display");
+    const statusMsg = document.getElementById("statusMsg");
+    const sisaEl = document.getElementById("sisa");
+    const riwayatEl = document.getElementById("riwayat");
+
+    btnStart.addEventListener("click", function () {
       if (sedangAcak) return;
       if (daftarNomor.length === 0) {
         alert("Semua nomor 1-200 sudah keluar! Silakan klik Reset.");
@@ -141,17 +151,13 @@
       }
 
       sedangAcak = true;
-      const btn = document.getElementById("startBtn");
-      const display = document.getElementById("display");
-      const statusMsg = document.getElementById("statusMsg");
-
-      btn.disabled = true;
+      btnStart.disabled = true;
       display.className = "number-box";
       statusMsg.className = "status-msg";
       statusMsg.textContent = "Mengacak nomor...";
 
       let putaran = 0;
-      const interval = setInterval(() => {
+      const interval = setInterval(function () {
         const acakSementara = Math.floor(Math.random() * MAX) + 1;
         display.textContent = acakSementara;
         putaran++;
@@ -173,22 +179,30 @@
             statusMsg.textContent = "Kamu belum beruntung";
           }
 
-          document.getElementById("sisa").textContent = daftarNomor.length;
-          document.getElementById("riwayat").textContent = sudahKeluar.join(", ");
+          sisaEl.textContent = daftarNomor.length;
+          riwayatEl.textContent = sudahKeluar.join(", ");
 
           sedangAcak = false;
-          btn.disabled = false;
+          btnStart.disabled = false;
         }
       }, 50);
-    }
+    });
 
-    function resetNomor() {
+    btnReset.addEventListener("click", function () {
       if (!confirm("Yakin ingin mereset semua nomor kembali ke 1-200?")) return;
-      daftarNomor = Array.from({ length: MAX }, (_, i) => i + 1);
+      daftarNomor = [];
+      for (let i = 1; i <= MAX; i++) {
+        daftarNomor.push(i);
+      }
       sudahKeluar = [];
-      const display = document.getElementById("display");
-      const statusMsg = document.getElementById("statusMsg");
       display.textContent = "---";
       display.className = "number-box";
       statusMsg.textContent = "Tekan START untuk mulai";
-      statusMsg.class
+      statusMsg.className = "status-msg";
+      sisaEl.textContent = MAX;
+      riwayatEl.textContent = "-";
+    });
+  </script>
+
+</body>
+</html>

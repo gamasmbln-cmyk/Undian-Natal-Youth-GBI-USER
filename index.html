@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lucky Draw Natal 18-12-26</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #2d0a12, #120609);
+      color: #f8fafc;
+      padding: 20px;
+    }
+    .card {
+      background: rgba(45, 10, 18, 0.92);
+      border: 1px solid #d4af37;
+      border-radius: 20px;
+      padding: 36px 28px;
+      text-align: center;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    h1 { font-size: 1.4rem; margin: 0 0 6px; color: #f3d27a; letter-spacing: 1px; }
+    p.sub { font-size: 0.9rem; color: #e2c5c9; margin: 0 0 24px; }
+    .number-box {
+      font-size: 5rem;
+      font-weight: 800;
+      background: #1a0509;
+      border: 2px solid #d4af37;
+      border-radius: 16px;
+      padding: 20px 0;
+      margin-bottom: 16px;
+      color: #ffffff;
+      letter-spacing: 2px;
+      user-select: none;
+      transition: all 0.3s ease;
+    }
+    .number-box.lucky {
+      background: linear-gradient(135deg, #d4af37, #facc15);
+      color: #2d0a12;
+      border-color: #fff3b0;
+      box-shadow: 0 0 25px rgba(250, 204, 21, 0.6);
+      transform: scale(1.04);
+    }
+    .status-msg {
+      min-height: 52px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+    .status-msg.lucky {
+      color: #facc15;
+      background: rgba(250, 204, 21, 0.15);
+      border: 1px solid #facc15;
+    }
+    .status-msg.unlucky {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.1);
+    }
+    button {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:active { transform: scale(0.97); }
+    #startBtn {
+      background: linear-gradient(90deg, #d4af37, #f3d27a);
+      color: #2d0a12;
+      margin-bottom: 12px;
+    }
+    #startBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+    #resetBtn {
+      background: transparent;
+      color: #e2c5c9;
+      border: 1px solid #6b3a44;
+      font-size: 0.85rem;
+      padding: 10px;
+    }
+    .info {
+      margin-top: 20px;
+      font-size: 0.85rem;
+      color: #e2c5c9;
+      text-align: left;
+      background: #1a0509;
+      padding: 12px;
+      border-radius: 10px;
+      max-height: 110px;
+      overflow-y: auto;
+      border: 1px solid #4a1c26;
+    }
+    .info span { color: #f3d27a; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>LUCKY DRAW NATAL</h1>
+    <p class="sub">Special Date: 18 • 12 • 26</p>
+
+    <div class="number-box" id="display">---</div>
+    <div class="status-msg" id="statusMsg">Tekan START untuk mulai</div>
+
+    <button id="startBtn" onclick="mulaiAcak()">START</button>
+    <button id="resetBtn" onclick="resetNomor()">Reset Semua Nomor</button>
+
+    <div class="info">
+      Sisa nomor: <span id="sisa">200</span><br>
+      Sudah keluar: <span id="riwayat">-</span>
+    </div>
+  </div>
+
+  <script>
+    const MAX = 200;
+    const LUCKY_NUMBERS = [18, 12, 26]; // Nomor keberuntungan tanggal Natal 18-12-26
+
+    let daftarNomor = Array.from({ length: MAX }, (_, i) => i + 1);
+    let sudahKeluar = [];
+    let sedangAcak = false;
+
+    function mulaiAcak() {
+      if (sedangAcak) return;
+      if (daftarNomor.length === 0) {
+        alert("Semua nomor 1-200 sudah keluar! Silakan klik Reset.");
+        return;
+      }
+
+      sedangAcak = true;
+      const btn = document.getElementById("startBtn");
+      const display = document.getElementById("display");
+      const statusMsg = document.getElementById("statusMsg");
+
+      btn.disabled = true;
+      display.className = "number-box";
+      statusMsg.className = "status-msg";
+      statusMsg.textContent = "Mengacak nomor...";
+
+      let putaran = 0;
+      const interval = setInterval(() => {
+        const acakSementara = Math.floor(Math.random() * MAX) + 1;
+        display.textContent = acakSementara;
+        putaran++;
+
+        if (putaran >= 20) {
+          clearInterval(interval);
+          const indexTerpilih = Math.floor(Math.random() * daftarNomor.length);
+          const hasil = daftarNomor.splice(indexTerpilih, 1)[0];
+
+          display.textContent = hasil;
+          sudahKeluar.push(hasil);
+
+          if (LUCKY_NUMBERS.includes(hasil)) {
+            display.classList.add("lucky");
+            statusMsg.classList.add("lucky");
+            statusMsg.textContent = "🎉 SELAMAT! KAMU BERUNTUNG! 🎉";
+          } else {
+            statusMsg.classList.add("unlucky");
+            statusMsg.textContent = "Kamu belum beruntung";
+          }
+
+          document.getElementById("sisa").textContent = daftarNomor.length;
+          document.getElementById("riwayat").textContent = sudahKeluar.join(", ");
+
+          sedangAcak = false;
+          btn.disabled = false;
+        }
+      }, 50);
+    }
+
+    function resetNomor() {
+      if (!confirm("Yakin ingin mereset semua nomor kembali ke 1-200?")) return;
+      daftarNomor = Array.from({ length: MAX }, (_, i) => i + 1);
+      sudahKeluar = [];
+      const display = document.getElementById("display");
+      const statusMsg = document.getElementById("statusMsg");
+      display.textContent = "---";
+      display.className = "number-box";
+      statusMsg.textContent = "Tekan START untuk mulai";
+      statusMsg.class

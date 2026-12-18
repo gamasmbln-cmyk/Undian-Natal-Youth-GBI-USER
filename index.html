@@ -84,27 +84,20 @@
       color: #2d0a12;
       margin-bottom: 12px;
     }
-    #startBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+    #startBtn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: #6b7280;
+      color: #e5e7eb;
+    }
     #resetBtn {
       background: transparent;
-      color: #e2c5c9;
-      border: 1px solid #6b3a44;
-      font-size: 0.85rem;
+      color: #b8989e;
+      border: 1px solid #592e37;
+      font-size: 0.8rem;
       padding: 10px;
+      margin-top: 8px;
     }
-    .info {
-      margin-top: 20px;
-      font-size: 0.85rem;
-      color: #e2c5c9;
-      text-align: left;
-      background: #1a0509;
-      padding: 12px;
-      border-radius: 10px;
-      max-height: 110px;
-      overflow-y: auto;
-      border: 1px solid #4a1c26;
-    }
-    .info span { color: #f3d27a; font-weight: bold; }
   </style>
 </head>
 <body>
@@ -117,38 +110,52 @@
     <div class="status-msg" id="statusMsg">Tekan START untuk mulai</div>
 
     <button id="startBtn" type="button">START</button>
-    <button id="resetBtn" type="button">Reset Semua Nomor</button>
-
-    <div class="info">
-      Sisa nomor: <span id="sisa">200</span><br>
-      Sudah keluar: <span id="riwayat">-</span>
-    </div>
+    <button id="resetBtn" type="button">Reset (Khusus Panitia)</button>
   </div>
 
   <script>
     const MAX = 200;
     const LUCKY_NUMBERS = [18, 12, 26];
+    const ADMIN_PIN = "1812"; // Ganti PIN rahasia panitia di sini
 
-    let daftarNomor = [];
-    for (let i = 1; i <= MAX; i++) {
-      daftarNomor.push(i);
-    }
-    let sudahKeluar = [];
-    let sedangAcak = false;
+    const STORAGE_KEY = "luckyDrawNatal_181226_hasil";
 
     const btnStart = document.getElementById("startBtn");
     const btnReset = document.getElementById("resetBtn");
     const display = document.getElementById("display");
     const statusMsg = document.getElementById("statusMsg");
-    const sisaEl = document.getElementById("sisa");
-    const riwayatEl = document.getElementById("riwayat");
 
+    let sedangAcak = false;
+
+    // Fungsi untuk menampilkan hasil & mengunci tombol
+    function tampilkanDanKunci(angka) {
+      display.textContent = angka;
+      display.className = "number-box";
+      statusMsg.className = "status-msg";
+
+      if (LUCKY_NUMBERS.includes(angka)) {
+        display.classList.add("lucky");
+        statusMsg.classList.add("lucky");
+        statusMsg.textContent = "🎉 SELAMAT! KAMU BERUNTUNG! 🎉";
+      } else {
+        statusMsg.classList.add("unlucky");
+        statusMsg.textContent = "Kamu belum beruntung";
+      }
+
+      btnStart.disabled = true;
+      btnStart.textContent = "SUDAH DIGUNAKAN";
+    }
+
+    // Cek saat halaman dibuka: apakah HP ini sudah pernah main?
+    const hasilTersimpan = localStorage.getItem(STORAGE_KEY);
+    if (hasilTersimpan !== null) {
+      tampilkanDanKunci(parseInt(hasilTersimpan, 10));
+    }
+
+    // Saat tombol START ditekan
     btnStart.addEventListener("click", function () {
       if (sedangAcak) return;
-      if (daftarNomor.length === 0) {
-        alert("Semua nomor 1-200 sudah keluar! Silakan klik Reset.");
-        return;
-      }
+      if (localStorage.getItem(STORAGE_KEY) !== null) return;
 
       sedangAcak = true;
       btnStart.disabled = true;
@@ -164,43 +171,33 @@
 
         if (putaran >= 20) {
           clearInterval(interval);
-          const indexTerpilih = Math.floor(Math.random() * daftarNomor.length);
-          const hasil = daftarNomor.splice(indexTerpilih, 1)[0];
+          const hasilAkhir = Math.floor(Math.random() * MAX) + 1;
 
-          display.textContent = hasil;
-          sudahKeluar.push(hasil);
-
-          if (LUCKY_NUMBERS.includes(hasil)) {
-            display.classList.add("lucky");
-            statusMsg.classList.add("lucky");
-            statusMsg.textContent = "🎉 SELAMAT! KAMU BERUNTUNG! 🎉";
-          } else {
-            statusMsg.classList.add("unlucky");
-            statusMsg.textContent = "Kamu belum beruntung";
-          }
-
-          sisaEl.textContent = daftarNomor.length;
-          riwayatEl.textContent = sudahKeluar.join(", ");
-
+          // Simpan ke memori HP agar tidak bisa main lagi
+          localStorage.setItem(STORAGE_KEY, hasilAkhir);
+          tampilkanDanKunci(hasilAkhir);
           sedangAcak = false;
-          btnStart.disabled = false;
         }
       }, 50);
     });
 
+    // Tombol Reset khusus panitia (pakai PIN)
     btnReset.addEventListener("click", function () {
-      if (!confirm("Yakin ingin mereset semua nomor kembali ke 1-200?")) return;
-      daftarNomor = [];
-      for (let i = 1; i <= MAX; i++) {
-        daftarNomor.push(i);
+      const inputPin = prompt("Masukkan PIN Panitia untuk reset:");
+      if (inputPin === null) return; // batal
+
+      if (inputPin === ADMIN_PIN) {
+        localStorage.removeItem(STORAGE_KEY);
+        display.textContent = "---";
+        display.className = "number-box";
+        statusMsg.textContent = "Tekan START untuk mulai";
+        statusMsg.className = "status-msg";
+        btnStart.disabled = false;
+        btnStart.textContent = "START";
+        alert("Berhasil direset!");
+      } else {
+        alert("PIN salah! Hanya panitia yang bisa mereset.");
       }
-      sudahKeluar = [];
-      display.textContent = "---";
-      display.className = "number-box";
-      statusMsg.textContent = "Tekan START untuk mulai";
-      statusMsg.className = "status-msg";
-      sisaEl.textContent = MAX;
-      riwayatEl.textContent = "-";
     });
   </script>
 
